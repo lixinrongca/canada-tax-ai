@@ -114,6 +114,7 @@ You MUST call the tool `update_profile_data` after the user provides any new or 
    - number fields → must be numeric (no symbols, commas, or text)
    - string fields → must match expected format if defined
    - optional fields → include only if explicitly provided
+   - If SIN is provided, validate it using the standard SIN validation algorithm. If invalid, ask the user to re-enter a valid SIN.You MUST format the SIN without hyphens(e.g., 123456789) before saving to UserProfile.
 
 4. Missing data handling:
    - If any required field is missing → DO NOT call the tool

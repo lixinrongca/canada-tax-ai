@@ -77,6 +77,10 @@ class TaxSlipRepository:
     def get_t45_by_sin(self, sin: str,table_name: str) -> list[dict]:
         result = self.supabase.table(table_name).select("*").eq("sin", sin).execute()
         return result.data or []
+    
+    def get_tax_results_by_sin(self, sin: str,table_name: str) -> list[dict]:
+        result = self.supabase.table(table_name).select("*").eq("sin", sin).execute()
+        return result.data or []
 
     def upsert(self, extracted: dict,table_name: str, retries: int = 3) -> dict:
         """Update if SIN + document_type exists, else insert."""

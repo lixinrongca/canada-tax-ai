@@ -6,6 +6,7 @@ Covers: employment, investment, capital gains, self-employment
 
 from dataclasses import dataclass, field
 from typing import Optional
+from datetime import datetime
 
 from canada_tax_ai.persist.repository import TaxSlipRepository
 from ..core.agent_state import AgentState
@@ -139,6 +140,10 @@ def calculate_tax(state: AgentState) -> TaxResult:
             "messages": "Which province do you reside in? (You can reply with the full name, e.g., Ontario, or the abbreviation, e.g., ON.) This is needed to calculate your provincial tax and credits accurately.",
             "knowledge": state.get("knowledge", {}),
         }
+    
+
+    current_year = datetime.now().year
+    r.year = str(current_year)
 
     # ── STEP 1: Compute gross-up on eligible dividends ─────────────────────
     r.grossed_up_dividends = f(inp.eligible_dividends) * (1 + ELIGIBLE_DIV_GROSSUP)

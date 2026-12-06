@@ -141,7 +141,94 @@ ROUTES = {
             "Open my tax slips section"
         ]
     },
-
+    "tax_result": {
+        "description": "User requests to view, calculate, retrieve, or understand their tax calculation results, refund amount, balance owing, or tax summary",
+        "examples": [
+            # View results
+            "Show my tax results",
+            "What is my tax result?",
+            "Can I see my tax calculation?",
+            "Display my tax summary",
+            "Show me my tax assessment",
+            "What are my tax numbers?",
+            "Pull up my tax results",
+            "View my tax return summary",
+            "Show my CRA assessment",
+            "What is my final tax result?",
+            
+            # Refund related
+            "Am I getting a refund?",
+            "How much is my tax refund?",
+            "What is my refund amount?",
+            "Do I get money back from CRA?",
+            "How much will CRA refund me?",
+            "What is my expected refund?",
+            "Show my refund estimate",
+            "Will I receive a tax refund this year?",
+            "How much am I getting back on my taxes?",
+            "What refund can I expect?",
+            
+            # Balance owing
+            "Do I owe taxes?",
+            "How much do I owe CRA?",
+            "What is my balance owing?",
+            "Do I have a tax balance?",
+            "How much tax do I owe this year?",
+            "What is the amount I owe?",
+            "Show my tax owing amount",
+            "Do I need to pay CRA?",
+            "How much is my tax bill?",
+            "What do I owe on my return?",
+            
+            # Tax payable
+            "What is my total tax payable?",
+            "How much federal tax do I owe?",
+            "What is my provincial tax?",
+            "Show my combined tax amount",
+            "What is my net federal tax?",
+            "How much tax was calculated?",
+            "What is my total tax liability?",
+            "Show my tax breakdown",
+            "What is my effective tax rate?",
+            "How much tax do I pay on my income?",
+            
+            # Income and deductions
+            "What is my taxable income?",
+            "Show my net income calculation",
+            "What deductions were applied?",
+            "How much did my RRSP save me?",
+            "What credits were applied to my return?",
+            "Show my total income used for taxes",
+            "What is my gross income for tax purposes?",
+            "How were my deductions calculated?",
+            "What is my income after deductions?",
+            "Show the income used in my tax calculation?",
+            
+            # Credits
+            "What tax credits do I have?",
+            "Show my CPP and EI credits",
+            "What is my basic personal amount credit?",
+            "How much is my dividend tax credit?",
+            "What non-refundable credits apply to me?",
+            "Show my federal tax credits",
+            "What provincial credits do I qualify for?",
+            "How much did my medical expenses save me?",
+            "What is my charitable donation credit?",
+            "Show all credits applied to my return",
+            
+            # Recalculate
+            "Recalculate my taxes",
+            "Update my tax calculation",
+            "Recalculate with my new RRSP contribution",
+            "Can you redo my tax calculation?",
+            "Refresh my tax results",
+            "Calculate my taxes again",
+            "Run my tax calculation",
+            "Update my refund estimate",
+            "Redo the tax calculation with updated info",
+            "Calculate my taxes based on my T4",
+        ]
+    },
     "tax_policy": {
         "description": "Canadian tax rules, CRA policies, deadlines, RRSP limits",
         "examples": [

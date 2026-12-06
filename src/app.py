@@ -5,6 +5,7 @@ from canada_tax_ai.pages.auth import login_page, logout_button
 from canada_tax_ai.persist.db import save_tax_report
 from canada_tax_ai.core.document_agent import TaxSlipAnalyzer
 from langchain_core.messages import HumanMessage
+from canada_tax_ai.pages.utils import scroll_to_bottom,attach_enter_scroll
 import datetime
 import pandas as pd
 import json
@@ -54,6 +55,16 @@ st.markdown("""
     margin-bottom: 4px;
     font-family: monospace;
 }
+/* ── Spinner styling ─────────────────────────────────── */
+div[data-testid="stSpinner"] {
+    margin-bottom: 20px;
+}
+
+/* Spinner animation color */
+div[data-testid="stSpinner"] svg {
+    color: #c4a35f !important;
+    fill: #c4a35f !important;
+}
 </style>
 
 <script>
@@ -99,7 +110,6 @@ left_col, right_col = st.columns([75, 25], gap="small")
 
 with left_col:
     # st.subheader("💬 Chat with AI Tax Assistant")
-
     # Scrollable chat history — takes all space above bottom bar
     chat_container = st.container()
     with chat_container:
@@ -130,6 +140,7 @@ with left_col:
                                     accept_audio=True,
                                     accept_file=True,
                                     file_type=["jpg", "jpeg", "png", "pdf"],):
+
             with st.spinner("Thinking..."):
                 if prompt and prompt.text:
                     # st.markdown(prompt.text)

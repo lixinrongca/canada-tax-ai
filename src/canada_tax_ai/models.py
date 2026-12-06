@@ -17,6 +17,10 @@ class UserProfile(BaseModel):
     sin: str = Field("", pattern=r"^\d{3} \d{3} \d{3}$", description="Social Insurance Number (SIN) in format XXX XXX XXX")
     province: str = Field("", description="Province of residence for tax purposes")
     language: str = Field("", description="Preferred language ")
+
+    spouse_sin: Optional[str] = Field("", pattern=r"^\d{3} \d{3} \d{3}$", description="Spouse's SIN in format XXX XXX XXX")
+    spouse_last_name: Optional[str] = Field("", pattern=r"^[A-Za-z\-']+$", description="Spouse's last name")
+    spouse_first_name: Optional[str] = Field("", pattern=r"^[A-Za-z\-']+$", description="Spouse's first name")
     
     # sin: str = ""
     # @field_validator("sin")
@@ -103,6 +107,7 @@ class TaxInputData(BaseModel):
 @dataclass
 class TaxResult:
     sin: str = ""
+    year: str = ""
     # Income
     total_income:           float = 0.0   # line 15000
     net_income:             float = 0.0   # line 23600
@@ -114,6 +119,7 @@ class TaxResult:
     # Tax before credits
     federal_tax_before_credits: float = 0.0
     provincial_tax:             float = 0.0
+    # combined_tax  = federal_tax_before_credits + provincial_tax
     combined_tax:               float = 0.0
 
     # Non-refundable credits
@@ -131,12 +137,14 @@ class TaxResult:
 
     net_federal_tax:        float = 0.0   # line 42000
     net_provincial_tax:     float = 0.0
+    # total_payable = net_federal_tax + net_provincial_tax
     total_payable:          float = 0.0   # line 43500
 
     # Payments
     total_credits_and_payments: float = 0.0
 
     # Final
+    # balance_owing = total_payable - total_credits_and_payments
     balance_owing:          float = 0.0   # positive = you owe, negative = refund
     notes: list            = field(default_factory=list)
 

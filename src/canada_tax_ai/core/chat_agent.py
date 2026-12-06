@@ -11,12 +11,23 @@ from .agent_state import AgentState
 from ..prompt.prompt_registry import sys_prompt,temp_prompt
 from ..tools.tools import  save_profile, update_profile_data, update_tax_data, verify_addresss
 from loguru import logger
+from langchain_core.messages import trim_messages
 
 tools = [verify_addresss,update_tax_data,update_profile_data]  # tool names for LLM to call
 
 llm = get_llm(tools=tools)
 
-
+def _trim_to_token_limit(messages: list, max_tokens: int = 4000) -> list:
+    """Trim messages to stay under token limit."""
+    return trim_messages(
+        messages,
+        max_tokens    = max_tokens,
+        strategy      = "last",           # keep most recent
+        token_counter = llm,              # uses LLM's tokenizer
+        include_system = True,            # always keep system message
+        allow_partial  = False,
+        start_on       = "human",         # always start on human message
+    )
 # Helper function (add this once, anywhere before the graph)
 def _is_user_profile_complete(state: AgentState) -> bool:
     """Return True ONLY when UserProfile is complete AND the last message is NOT a tool result"""
@@ -73,7 +84,7 @@ def chat_node(state: AgentState):
     system_message = SystemMessage(content=temp_prompt("user_profile", "v1",knowledge_json=knowledge_json, profile_json=profile_json))
     # input_messages = [system_message] + state["messages"]
 
-    input_messages = advisor_message(state) + state["messages"]
+    input_messages = advisor_message(state) + _trim_to_token_limit(state["messages"])
     logger.info(f"System message for LLM:\n{input_messages}")
     if(_is_user_profile_complete(state)):
         logger.info("UserProfile is complete. Generating advisor message...")
@@ -126,13 +137,22 @@ def chat_node(state: AgentState):
                     # state_updates["tax_input_data"] = data  # ✅ returned from node
                     logger.info(f"✅ tax_input_data updated in node: {tax_input.model_dump(exclude_none=True)}")
                 if name == "update_profile_data":
-                    # ✅ Build UserProfile and update state directly
-                    profile_data = UserProfile(**args)
-                    data = profile_data.model_dump(exclude_none=True)
+                    data = {
+                        k: v for k, v in args.items()
+                        if k in UserProfile.model_fields and v not in (None, "", "None", "null", [], {})
+                    }
+
+                    logger.info(f"Updating profile with: {data}")
+                    logger.info(f"Profile before: {profile.model_dump_json(indent=2)}")
 
                     profile = profile.model_copy(update=data)
-                    logger.info(f"✅ profile updated in node: {profile.model_dump_json(indent=2)}")
-                # add other tools here...
+
+                    logger.info(f"✅ Profile after: {profile.model_dump_json(indent=2)}")
+
+                    #update profile in DB if complete
+                    if(_is_user_profile_complete(state)):
+                        logger.info("UserProfile is updated. Update user profile in DB...")
+                        save_profile(profile)  # Auto-save complete profile to DB
 
     # ✅ Node returns all state updates including tax_input_data
     return {

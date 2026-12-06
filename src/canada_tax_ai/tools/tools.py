@@ -1,3 +1,5 @@
+from turtle import st
+
 from langchain.agents import AgentState
 from langchain_core.tools import InjectedToolCallId, tool
 from canada_tax_ai.core.agent_state import AgentState
@@ -23,6 +25,44 @@ def query_cra_rules(query: str) -> str:
     docs = retriever.invoke(query)
     return "\n\n".join([doc.page_content for doc in docs])
 
+def switch_user_thread(state: AgentState):
+    """Switch the current user thread for conversation and knowledge base."""
+    raw_sin = state.get("profile", {}).model_dump().get("spouse_sin") if state.get("profile") else None
+    try:
+        sin = remove_sin_hyphens(raw_sin)
+    except Exception as e:
+        logger.info(f"Sin is not correct")
+        return {"messages": "No Spouse SIN available in user profile to query tax results.What is your SIN?", "knowledge": state.get("knowledge", {})}
+    
+    if sin:
+        st.session_state["user_thread_id"] = sin
+        logger.info(f"Switched to user thread: {sin}")
+    else:
+        return {"messages": "No Spouse SIN available in user profile to query tax results.What is your SIN?",
+            "knowledge": state.get("knowledge", {})}
+
+def query_tax_results(state: AgentState):
+    """Query previously calculated tax results for the user from the database."""
+    raw_sin = state.get("profile", {}).model_dump().get("sin") if state.get("profile") else None
+    try:
+        sin = remove_sin_hyphens(raw_sin)
+    except Exception as e:
+        logger.info(f"Sin is not correct")
+        return {"messages": "No SIN available in user profile to query tax results.What is your SIN?", "knowledge": state.get("knowledge", {})}
+    
+    if sin:
+        try:
+            repo = TaxSlipRepository()
+            results = repo.get_tax_results_by_sin(sin,"tax_results")
+            logger.info(f"Queried tax results for SIN {sin}: {results}")
+            table = render_markdown_table(results)
+            return {"messages": table if results else "No tax results found for this SIN.", "knowledge": state.get("knowledge", {})}
+        except Exception as e:
+            print(f"Error querying tax results: {e}")
+            return {"messages": "Please calculate your taxes first.", "knowledge": state.get("knowledge", {})}
+    else:
+        return {"messages": "No SIN available in user profile to query tax results.What is your SIN?",
+            "knowledge": state.get("knowledge", {})}
 
 def query_tax_slips(state: AgentState):
     """Your PaddleOCR + regex processing tool"""
@@ -156,6 +196,9 @@ def update_profile_data(
     sin: Optional[str] = None,
     province: Optional[str] = None,
     language: Optional[str] = None,
+    spouse_sin: Optional[str] = None,
+    spouse_first_name: Optional[str] = None,
+    spouse_last_name: Optional[str] = None,
     tool_call_id: Annotated[str, InjectedToolCallId] = None  
 ) -> Command:   
     """Save extracted profile data fields to the database."""

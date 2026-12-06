@@ -22,3 +22,4 @@ def load_rag_knowledge() -> Chroma:
 
 vectorstore = load_rag_knowledge()
 retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+#retriever.search("What is the tax rate for small businesses in Canada?")

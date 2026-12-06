@@ -7,7 +7,7 @@ import json
 from typing import Literal
 from canada_tax_ai.models import UserProfile
 from canada_tax_ai.route.embedding_route import cosine_similarity_router
-from ..tools.tools import  confirm_profile, end_node, query_profile, query_cra_rules, save_to_db,query_tax_slips
+from ..tools.tools import  confirm_profile, end_node, query_profile, query_cra_rules,query_tax_slips,query_tax_results
 from .agent_state import AgentState
 from ..prompt.prompt_registry import sys_prompt,temp_prompt
 from .document_agent import document_node
@@ -17,20 +17,14 @@ from loguru import logger
 import streamlit as st
 
 
-tools = [query_tax_slips, query_profile, query_cra_rules]
+
+tools = [query_tax_slips, query_profile, query_cra_rules, query_tax_results]
 tool_node = ToolNode(tools)
 
-user_thread_id = st.session_state.get("username", "tax_project")
+user_thread_id = st.session_state.get("user_thread_id", "tax_project")
 
 
 SYSTEM_PROMPT = sys_prompt("user_profile", "v1")
-
-# def _route_initial(
-#         state: AgentState,
-#     ) -> Literal["document_node", "router_node"]:
-#         """According to the initial message, route to document_agent if it's about tax slip extraction, otherwise route to chat_agent."""
-#         # TODO: this is a very naive routing based on keywords. In production, consider using a small classifier model or embedding-based similarity search for more robust routing.
-#         return state.get("next_tool")
 
 def _route_initial(state: AgentState):
     # process_document() sets file_path, process_chat() doesn't
@@ -79,6 +73,7 @@ workflow.add_node("router_node", lambda state: {
 # workflow.add_node("start_node", start_node)
 
 workflow.add_node("query_tax_slips", query_tax_slips)
+workflow.add_node("query_tax_results", query_tax_results)
 workflow.add_node("query_profile", query_profile)
 workflow.add_node("Testquery", query_cra_rules)
 
@@ -96,7 +91,8 @@ workflow.add_conditional_edges(
         "tax_slips": "query_tax_slips",
         "user_profile": "query_profile",
         "report_generation": "Testquery",
-        "general_chat": "chat_node"
+        "general_chat": "chat_node",
+        "tax_result": "query_tax_results",
     }
 )
 workflow.add_conditional_edges(
@@ -110,7 +106,7 @@ checkpointer = MemorySaver()   # Production: use PostgresSaver or Redis
 
 app = workflow.compile(checkpointer=checkpointer)
 
-def process_chat(user_input: str, thread_id: str = "tax_project"):
+def process_chat(user_input: str):
     config = {"configurable": {"thread_id": user_thread_id}}
     messages = [
         # SystemMessage(content=SYSTEM_PROMPT),
@@ -136,13 +132,13 @@ def process_chat(user_input: str, thread_id: str = "tax_project"):
     logger.info(f"📚 Current knowledge base size: {len(current_knowledge)} items")
     
     # Optional: save knowledge base to file
-    with open(f"knowledge_{thread_id}.json", "w", encoding="utf-8") as f:
+    with open(f"knowledge_{user_thread_id}.json", "w", encoding="utf-8") as f:
         json.dump(current_knowledge, f, ensure_ascii=False, indent=2)
     tax_result = result.get("tax_result", None)
     return {"messages": ai_reply,
             "tax_result": tax_result,}
 
-def process_document(file_path: str,thread_id: str = "tax_project"):
+def process_document(file_path: str):
     config = {"configurable": {"thread_id": user_thread_id}}
     
     result = app.invoke({
