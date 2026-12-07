@@ -78,6 +78,9 @@ st.markdown("""
     
 [data-testid="stLayoutWrapper"] {
 }
+[data-testid="stChatMessage"] {
+    padding-right: 120px;
+}
 
 /* This targets Streamlit's actual fixed chat input */
 [data-testid="stChatInput"] {
