@@ -18,6 +18,53 @@ st.set_page_config(page_title="Canada Tax AI", layout="wide", initial_sidebar_st
 # ── Global styles — fixed bottom bar ──────────────────────────────
 st.markdown("""
 <style>
+@media only screen and (max-width: 1026px) { 
+    .tax-root { 
+        display: none; 
+    } 
+    [data-testid="stColumn"]{
+        display: block !important;
+    }
+    [data-testid="stChatInput"]{
+        margin-right: 30px !important;
+        width: 100%;
+    }
+}
+
+# @media only screen and (max-width: 1400px) {
+#     .tax-root {
+#         width: 380px;
+#     }
+#     [data-testid="stChatInput"]{
+#         margin-right: 31% !important;
+#     }
+# }
+# @media only screen and (max-width: 1300px) {
+#     .tax-root {
+#         width: 380px;
+#     }
+#     [data-testid="stChatInput"]{
+#         margin-right: 33% !important;
+#     }
+# }
+
+# @media only screen and (max-width: 1210px) {
+#     .tax-root {
+#         width: 380px;
+#     }
+#     [data-testid="stChatInput"]{
+#         margin-right: 35% !important;
+#     }
+# }
+# @media only screen and (max-width: 1110px) {
+#     .tax-root {
+#         width: 380px;
+#     }
+#     [data-testid="stChatInput"]{
+#         margin-right: 38% !important;
+#     }
+# }
+
 #MainMenu { visibility: hidden; }
             
 #footer, header { visibility: hidden; }
@@ -42,9 +89,19 @@ st.markdown("""
     # background: #0a1628 !important;
     # border-top: 1px solid rgba(196,163,95,0.2) !important;
     padding: 12px 24px 16px !important;
-    margin-right: 28% !important;
-    margin-left: 30px !important;
+    margin-right: 405px;
+    # margin-left: 30px !important;
     backdrop-filter: blur(12px) !important;
+    margin-bottom: 4px !important;
+}
+
+[data-testid="stMainBlockContainer"]{
+    padding-left: 1em !important;
+    padding-right: 1em !important;
+}
+
+[data-testid="stCaptionContainer"]{
+    padding-left: 1em !important;
 }
 
 .bottom-label {
@@ -96,12 +153,12 @@ div[data-testid="stSpinner"] svg {
 # ── Auth guard ────────────────────────────────────────────────────
 if "logged_in" not in st.session_state or not st.session_state.logged_in:
     # st.title("🇨🇦 Canada Tax AI")
-    # st.caption("2025 Tax Year · Manitoba Province")
+    # st.caption("2026 Tax Year · Manitoba Province")
     login_page()
     st.stop()
 left_col1, right_col1 = st.columns([92, 8], gap="small")
 with left_col1:
-    st.caption(f"2025 Tax Year · Manitoba Province · {st.session_state.username} | {datetime.date.today()}")
+    st.caption(f"2026 Tax Year · Manitoba Province · {st.session_state.username} | {datetime.date.today()}")
 with right_col1:
     logout_button()
 

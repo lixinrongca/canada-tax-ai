@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .env
+src/canada_tax_ai.egg-info/
 chroma_db/
 *.pdf
 logs/

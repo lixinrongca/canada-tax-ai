@@ -19,6 +19,7 @@ def render_tax_result2(tax_result):
     <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap');
 
+   
     .tax-root { font-family: 'DM Sans', sans-serif; }
 
     .tax-hero {
