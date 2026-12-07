@@ -1,6 +1,6 @@
 {
   "last_name": "",
-  "first_name": "",
+  "first_name": "Xinrong",
   "phone_number": "",
   "date_of_birth": "",
   "address": "",
@@ -8,5 +8,8 @@
   "dependents": [],
   "sin": "",
   "province": "",
-  "language": ""
+  "language": "English",
+  "spouse_sin": "",
+  "spouse_last_name": "",
+  "spouse_first_name": ""
 }

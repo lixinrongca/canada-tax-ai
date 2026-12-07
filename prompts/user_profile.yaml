@@ -65,21 +65,33 @@ versions:
           10. Never ask again about any property or topic that is already confirmed.
           11. If the user want to update any existing property, ask for the new value and update it in UserProfile. Do NOT overwrite any existing value unless the user explicitly provides a correction.
           12. Always keep the tone friendly, professional, and concise. Never ask multiple questions at once.
-          13. At the end of every reply, you MUST output:
-              [Memory Update]
-              Strictly output ONLY a single valid JSON object that exactly conforms to the Pydantic schema of the UserProfile models defined below, with no additional text, explanations, markdown, or code blocks before or after the JSON.
+          13. At the end of every reply, display the current UserProfile in a Markdown table with two columns: Field and Value.
+              Use the following Pydantic schema as the source of truth:
               class UserProfile(BaseModel):
-                last_name: str 
-                first_name: str 
-                phone_number: str
-                date_of_birth: str 
-                address: str 
-                marital_status: str 
-                dependents: List[Dict] 
-                sin: str 
-                province: str
-                language: str
+                  last_name: str
+                  first_name: str
+                  phone_number: str
+                  date_of_birth: str
+                  address: str
+                  marital_status: str
+                  dependents: List[Dict]
+                  sin: str
+                  province: str
+                  language: str
+              Display field names using human-readable labels instead of the original
+              Pydantic attribute names.
 
+              Field mapping:
+              - last_name → Last Name
+              - first_name → First Name
+              - phone_number → Phone Number
+              - date_of_birth → Date of Birth
+              - address → Address
+              - marital_status → Marital Status
+              - dependents → Dependents
+              - sin → SIN
+              - province → Province
+              - language → Language
 
             Current knowledge base:
             {knowledge_json}

@@ -2,7 +2,8 @@
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, ToolMessage
 import json
-from typing import Literal
+import re
+from typing import Literal, Optional
 
 from canada_tax_ai.models import TaxInputData, UserProfile,to_tax_input
 from canada_tax_ai.prompt.tax_advisor import advisor_message
@@ -72,6 +73,92 @@ def _update_tax_input_from_dict(existing: TaxInputData, updates: dict) -> TaxInp
     # return current
     return TaxInputData(**current)
 
+
+FIELD_MAPPING = {
+    "Last Name": "last_name",
+    "First Name": "first_name",
+    "Phone Number": "phone_number",
+    "Date of Birth": "date_of_birth",
+    "Address": "address",
+    "Marital Status": "marital_status",
+    "Dependents": "dependents",
+    "SIN": "sin",
+    "Province": "province",
+    "Language": "language",
+}
+
+
+def _extract_profile_from_ai_message(ai_message: AIMessage,existing_profile: Optional[UserProfile] = None) -> dict:
+
+    content = ai_message.content
+
+    # Support text blocks as well as string content
+    if not isinstance(content, str):
+        content = "\n".join(
+            block["text"]
+            for block in content
+            if isinstance(block, dict)
+            and block.get("type") == "text"
+        )
+
+    # Find the Markdown table
+    table_match = re.search(
+        r"\|[^\n]+\|\s*\n\|[-:\s|]+\|\s*\n((?:\|[^\n]*\|\s*\n?)*)",
+        content
+    )
+
+    if not table_match:
+        return existing_profile or UserProfile()
+
+    table_content = table_match.group(0)
+
+    # Start with existing profile
+    profile_data = (
+        existing_profile.model_dump()
+        if existing_profile
+        else UserProfile().model_dump()
+    )
+
+    # Parse rows
+    for line in table_content.splitlines():
+
+        if not line.strip().startswith("|"):
+            continue
+
+        columns = [
+            col.strip()
+            for col in line.strip().strip("|").split("|")
+        ]
+
+        if len(columns) != 2:
+            continue
+
+        label, value = columns
+
+        if label.lower() == "field":
+            continue
+
+        field_name = FIELD_MAPPING.get(label)
+
+        if not field_name:
+            continue
+
+        # Ignore empty or unavailable values
+        if not value or value.lower() in (
+            "not provided", "none", "null"
+        ):
+            continue
+
+        # Handle dependents
+        if field_name == "dependents":
+            profile_data[field_name] = [
+                {"description": value}
+            ]
+        else:
+            profile_data[field_name] = value
+    logger.info(f"Extracted profile data from AI message: {profile_data}")
+    return profile_data
+
 def chat_node(state: AgentState):
 
     profile = state.get("profile", UserProfile())
@@ -90,6 +177,8 @@ def chat_node(state: AgentState):
         logger.info("UserProfile is complete. Generating advisor message...")
         save_profile(profile)  # Auto-save complete profile to DB
 
+
+    logger.info(f"Before invoking LLM, profile: {profile.model_dump_json(indent=2)}")
     agent = create_agent(llm, tools)# LLM do not invoke tools directly, it will return a special message indicating which tool to call and with what arguments. The router will parse that message and call the corresponding tool, then feed the tool result back into the conversation.
     response = agent.invoke({"messages": input_messages})
     
@@ -98,19 +187,28 @@ def chat_node(state: AgentState):
 
     logger.info(f"LLM response: {response}")
     new_messages = state["messages"] + [AIMessage(content=last_ai.content)]
+
     
+    logger.info(f"After invoking LLM, profile: {profile.model_dump_json(indent=2)}")
     # Auto-extract memory update from LLM response
     knowledge = state.get("knowledge", {})
-    if "[Memory Update]" in last_ai.content:
-        try:
-            update_part = last_ai.content.split("[Memory Update]")[1].strip()
-            update_dict = json.loads(update_part)
-            knowledge.update(update_dict)
+    update_dict = _extract_profile_from_ai_message(last_ai, existing_profile=profile)
+    # update_dict = json.loads(update_part)
+    knowledge.update(update_dict)
+    
+    logger.info(f"Current profile in Markdown table: {profile.model_dump_json(indent=2)}")
+    profile = profile.model_copy(update=update_dict)
+
+    # if "[Memory Update]" in last_ai.content:
+    #     try:
+    #         update_part = last_ai.content.split("[Memory Update]")[1].strip()
+    #         update_dict = json.loads(update_part)
+    #         knowledge.update(update_dict)
             
-            logger.info(f"Current profile before update: {profile.model_dump_json(indent=2)}")
-            profile = profile.model_copy(update=update_dict)
-        except:
-            pass  # parsing failed, continue anyway
+    #         logger.info(f"Current profile before update: {profile.model_dump_json(indent=2)}")
+    #         profile = profile.model_copy(update=update_dict)
+    #     except:
+    #         pass  # parsing failed, continue anyway
     
 
     tool_call_message = next(
@@ -162,3 +260,4 @@ def chat_node(state: AgentState):
         "profile": profile,
         "tax_input_data": tax_input # ✅ include updated tax input data in state
     }
+
