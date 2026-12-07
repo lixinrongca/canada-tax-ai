@@ -27,6 +27,7 @@ st.markdown("""
     }
     [data-testid="stChatInput"]{
         margin-right: 30px !important;
+        margin-left: 0px !important;
         width: 100%;
     }
 }
@@ -89,7 +90,7 @@ st.markdown("""
     # border-top: 1px solid rgba(196,163,95,0.2) !important;
     padding: 12px 15px 16px !important;
     margin-right: 405px;
-    margin-left: 10px !important;
+    margin-left: 10px;
     backdrop-filter: blur(12px) !important;
     margin-bottom: 4px !important;
 }
