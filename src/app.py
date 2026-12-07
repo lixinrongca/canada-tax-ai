@@ -76,7 +76,6 @@ st.markdown("""
 }
     
 [data-testid="stLayoutWrapper"] {
-    padding-right: 15px!important;
 }
 
 /* This targets Streamlit's actual fixed chat input */
@@ -88,16 +87,16 @@ st.markdown("""
     z-index: 99999 !important;
     # background: #0a1628 !important;
     # border-top: 1px solid rgba(196,163,95,0.2) !important;
-    padding: 12px 24px 16px !important;
+    padding: 12px 15px 16px !important;
     margin-right: 405px;
-    # margin-left: 30px !important;
+    margin-left: 10px !important;
     backdrop-filter: blur(12px) !important;
     margin-bottom: 4px !important;
 }
 
 [data-testid="stMainBlockContainer"]{
-    padding-left: 1em !important;
-    padding-right: 1em !important;
+    padding-left: 1.5em !important;
+    padding-right: 1.5em !important;
 }
 
 [data-testid="stCaptionContainer"]{
